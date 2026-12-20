@@ -1,11 +1,12 @@
 {
   "private": true,
   "name": "jai-highlight-extension",
-  "description": "Adds a sidebar panel to the browser with a simple Svelte page.",
+  "description": "Highlights unhighlighted Jai code blocks on GitHub and other web pages.",
   "version": "1.0.0",
   "license": "MIT",
   "type": "module",
   "dependencies": {
+    "@speed-highlight/core": "^2.2.3",
     "svelte": "5.59.1"
   },
   "devDependencies": {

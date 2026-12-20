@@ -1,75 +1,124 @@
-// Extension.js content script template (JavaScript)
-// - Export a default function (required in v3) that mounts your UI
-// - Wrapper handles Shadow DOM isolation, CSS injection, HMR and cleanup
-// - Avoid adding your own HMR code; dev warnings will be shown if detected
-// Docs: https://extension.js.org/docs/content-scripts
-import {mount} from 'svelte'
-import ContentApp from './ContentApp.svelte'
-import './styles.css'
+import {highlightHTML} from '@speed-highlight/core'
+import {looksLikeJai, jaiGrammar} from './jai-language'
 
-console.log('[From the page context] Hello from content_scripts!')
+type Preferences = {theme: string; autoHighlight: boolean; autoGitHubTheme: boolean; changeCodeBackground: boolean}
+const DEFAULTS: Preferences = {theme: 'github-dark', autoHighlight: true, autoGitHubTheme: true, changeCodeBackground: true}
 
-/**
- * Extension.js content_script entrypoint. The framework calls this on
- * injection and calls the returned function on HMR/teardown to clean up.
- * Do not invoke it yourself.
- */
-export default function initial() {
-  const rootDiv = document.createElement('div')
-  rootDiv.setAttribute('data-extension-root', 'true')
-  // Isolate the host from page styles (e.g. example.com ships div{opacity:.8},
-  // which would otherwise fade the whole widget): the shadow DOM only protects
-  // descendants; the host element itself still takes page CSS.
-  rootDiv.style.cssText = 'all: initial !important'
-  document.body.appendChild(rootDiv)
+export default function startJaiHighlighting() {
+  let preferences = {...DEFAULTS}
+  let scanQueued = false
+  let active = true
 
-  // Injecting content_scripts inside a shadow dom
-  // prevents conflicts with the host page's styles.
-  // This way, styles from the extension won't leak into the host page.
-  const shadowRoot = rootDiv.attachShadow({mode: 'open'})
+  function selectedTheme(): string {
+    if (preferences.autoGitHubTheme && location.hostname === 'github.com') {
+      const mode = document.documentElement.dataset.colorMode
+      const isLight = mode === 'light' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches)
+      return isLight ? 'github-light' : 'github-dark'
+    }
+    return preferences.theme
+  }
 
-  const styleElement = document.createElement('style')
-  shadowRoot.appendChild(styleElement)
+  function hasExistingHighlight(pre: HTMLElement, code: HTMLElement): boolean {
+    const languageClasses = [...pre.classList, ...code.classList]
+    return code.dataset.jaiHighlight !== undefined ||
+      languageClasses.some((name) => /^(?:shj-lang-|hljs|highlighted|token$)/i.test(name)) ||
+      Boolean(code.querySelector('span, .token, [class*="hljs-"]'))
+  }
 
-  fetchCSS().then((response) => (styleElement.textContent = response))
+  async function highlightJaiBlock(pre: HTMLElement) {
+    const code = pre.querySelector<HTMLElement>('code') ?? pre
+    const source = code.textContent ?? ''
+    if (!source.trim()) return
 
-  // Create container for Svelte app
-  const contentDiv = document.createElement('div')
-  contentDiv.className = 'content_script'
-  shadowRoot.appendChild(contentDiv)
+    const declaredJai = [...pre.classList, ...code.classList]
+      .some((name) => /(?:language-|highlight-source-)jai$/i.test(name))
+    if (!declaredJai && !looksLikeJai(source)) return
+    if (hasExistingHighlight(pre, code)) return
 
-  // Mount Svelte app using Svelte 5's mount function
-  mount(ContentApp, {
-    target: contentDiv
+    const html = await highlightHTML(source, jaiGrammar, {block: false})
+    if (!active || (code.textContent ?? '') !== source || hasExistingHighlight(pre, code)) return
+    code.innerHTML = html
+    code.classList.add('shj-lang-jai', 'jai-highlight-applied')
+    pre.classList.add('jai-highlight-container')
+    code.dataset.jaiHighlight = 'jai'
+  }
+
+  async function scan(blocks: Iterable<HTMLElement> = document.querySelectorAll<HTMLElement>('pre')) {
+    if (!active || !preferences.autoHighlight) return
+    for (const pre of blocks) {
+      await highlightJaiBlock(pre)
+    }
+  }
+
+  const pendingBlocks = new Set<HTMLElement>()
+  function collectBlocks(node: Node) {
+    const element = node.nodeType === Node.ELEMENT_NODE ? node as HTMLElement : node.parentElement
+    if (!element) return
+    const parentPre = element.matches('pre') ? element : element.closest<HTMLElement>('pre')
+    if (parentPre) pendingBlocks.add(parentPre)
+    if (element instanceof Element) {
+      element.querySelectorAll<HTMLElement>('pre').forEach((pre) => pendingBlocks.add(pre))
+    }
+  }
+
+  function queueScan(records: MutationRecord[]) {
+    for (const record of records) {
+      record.addedNodes.forEach(collectBlocks)
+      if (record.type === 'characterData') collectBlocks(record.target)
+    }
+    if (pendingBlocks.size === 0) return
+    if (scanQueued) return
+    scanQueued = true
+    queueMicrotask(() => {
+      scanQueued = false
+      const blocks = [...pendingBlocks]
+      pendingBlocks.clear()
+      void scan(blocks)
+    })
+  }
+
+  function onPageMutation(records: MutationRecord[]) {
+    if (records.some((record) => record.type === 'attributes' && record.attributeName === 'data-color-mode')) {
+      applyTheme()
+    }
+    queueScan(records)
+  }
+
+  function applyTheme() {
+    document.documentElement.dataset.jaiHighlightTheme = selectedTheme()
+    document.documentElement.dataset.jaiHighlightDesign = preferences.changeCodeBackground ? 'on' : 'off'
+  }
+
+  function onStorageChanged(changes: {[key: string]: chrome.storage.StorageChange}, area: string) {
+    if (!active || area !== 'local') return
+    for (const key of Object.keys(DEFAULTS) as (keyof Preferences)[]) {
+      if (changes[key]) (preferences as any)[key] = changes[key].newValue
+    }
+    applyTheme()
+    void scan()
+  }
+
+  chrome.storage.onChanged.addListener(onStorageChanged)
+  const observer = new MutationObserver(onPageMutation)
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['data-color-mode'],
+  })
+  chrome.storage.local.get(DEFAULTS, (stored) => {
+    if (!active) return
+    preferences = {...DEFAULTS, ...stored}
+    applyTheme()
+    void scan()
   })
 
-  // The sidebar asks this page for its title over runtime messaging, and the
-  // answer leaves with the UI on teardown so a reload never answers twice.
-  chrome.runtime.onMessage.addListener(answerPageTitle)
-
   return () => {
-    chrome.runtime.onMessage.removeListener(answerPageTitle)
-    rootDiv.remove()
+    active = false
+    observer.disconnect()
+    chrome.storage.onChanged.removeListener(onStorageChanged)
+    delete document.documentElement.dataset.jaiHighlightTheme
+    delete document.documentElement.dataset.jaiHighlightDesign
   }
-}
-
-function answerPageTitle(
-  message: {type?: string} | undefined,
-  _sender: chrome.runtime.MessageSender,
-  sendResponse: (answer: {title: string; url: string}) => void
-) {
-  if (!message || message.type !== 'getPageTitle') return
-
-  sendResponse({title: document.title, url: location.href})
-}
-
-async function fetchCSS() {
-  const cssUrl = new URL('./styles.css', import.meta.url)
-  const response = await fetch(cssUrl)
-
-  if (!response.ok) {
-    throw new Error(`Could not load ${cssUrl}: ${response.status}`)
-  }
-
-  return response.text()
 }

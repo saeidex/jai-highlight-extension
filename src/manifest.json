@@ -5,11 +5,14 @@
   "version": "1.0.0",
   "firefox:browser_specific_settings": {
     "gecko": {
-      "id": "{53f20ad5-3d19-4308-be4a-b5194c955eb1}"
+      "id": "{53f20ad5-3d19-4308-be4a-b5194c955eb1}",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
-  "name": "jai-highlight-extension",
-  "description": "Adds a sidebar panel to the browser with a simple Svelte page.",
+  "name": "Jai Highlight",
+  "description": "Detects and highlights Jai and other code blocks on web pages.",
   "icons": {
     "16": "images/icon-16.png",
     "32": "images/icon-32.png",
@@ -25,7 +28,7 @@
       "64": "images/icon-64.png",
       "128": "images/icon-128.png"
     },
-    "default_title": "Open Side Panel"
+    "default_title": "Jai Highlight"
   },
   "firefox:browser_action": {
     "default_icon": {
@@ -35,23 +38,25 @@
       "64": "images/icon-64.png",
       "128": "images/icon-128.png"
     },
-    "default_title": "Open Side Panel"
+    "default_title": "Jai Highlight"
   },
   "chromium:side_panel": {
     "default_path": "sidebar/index.html",
-    "default_title": "Side Panel Content"
+    "default_title": "Jai Highlight"
   },
   "firefox:sidebar_action": {
     "default_panel": "sidebar/index.html",
-    "default_title": "Side Panel Content",
+    "default_title": "Jai Highlight",
     "browser_style": false
   },
   "chromium:permissions": [
     "sidePanel",
-    "tabs"
+    "tabs",
+    "storage"
   ],
   "firefox:permissions": [
-    "tabs"
+    "tabs",
+    "storage"
   ],
   "background": {
     "chromium:service_worker": "background.ts",
@@ -66,6 +71,9 @@
       ],
       "js": [
         "content/scripts.ts"
+      ],
+      "css": [
+        "content/styles.css"
       ]
     }
   ]

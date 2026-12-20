@@ -1,51 +1,19 @@
-.content_script {
-  position: absolute;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  z-index: 9999;
-}
-
-.content_pill {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  appearance: none;
-  border: none;
-  outline: none;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--sidebar-bg, #0a0c10);
-  color: var(--sidebar-text, #c9c9c9);
-  padding: 0.5rem 1rem 0.5rem 0.5rem;
-  border-radius: 9999px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-}
-
-.content_pill:not(.content_pill_static):hover {
-  background: #11151c;
-}
-
-.content_pill_logo {
-  height: 1.5rem;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
-  object-fit: contain;
-  aspect-ratio: 1 / 1;
-  padding: 0.125rem;
-}
-
-.content_pill_text {
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
-    Arial, 'Noto Sans', sans-serif;
-}
-
-/* The gecko build renders this hint in place of the pill, so it must not read
-   as a control: no pointer cursor and no hover response. */
-.content_pill_static {
-  cursor: default;
-}
+[data-jai-highlight-design="on"] .jai-highlight-container { display: block !important; box-sizing: border-box !important; max-width: 100% !important; overflow-x: auto !important; margin: .65em 0 !important; padding: 1.1em 1.2em !important; border: 1px solid var(--jai-code-border) !important; border-radius: 9px !important; background: var(--jai-code-bg) !important; color: var(--jai-code-fg) !important; font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace !important; tab-size: 4 !important; white-space: pre !important; }
+.jai-highlight-applied .shj-syn-kwd { color: var(--jai-kw); font-weight: 650; }
+.jai-highlight-applied .shj-syn-type { color: var(--jai-type); }
+.jai-highlight-applied .shj-syn-str { color: var(--jai-string); }
+.jai-highlight-applied .shj-syn-num, .jai-highlight-applied .shj-syn-bool { color: var(--jai-number); }
+.jai-highlight-applied .shj-syn-cmnt { color: var(--jai-comment); font-style: italic; }
+.jai-highlight-applied .shj-syn-func { color: var(--jai-function); }
+[data-jai-highlight-theme="github-dark"], [data-jai-highlight-theme="dark"], [data-jai-highlight-theme="visual-studio-dark"] { --jai-code-bg: #0d1117; --jai-code-fg: #e6edf3; --jai-code-border: #30363d; --jai-kw: #ff7b72; --jai-type: #79c0ff; --jai-string: #a5d6ff; --jai-number: #79c0ff; --jai-comment: #8b949e; --jai-function: #d2a8ff; }
+[data-jai-highlight-theme="github-light"], [data-jai-highlight-theme="default"] { --jai-code-bg: #fff; --jai-code-fg: #1f2328; --jai-code-border: #d1d9e0; --jai-kw: #cf222e; --jai-type: #0550ae; --jai-string: #0a3069; --jai-number: #0550ae; --jai-comment: #59636e; --jai-function: #8250df; }
+[data-jai-highlight-theme="github-dim"] { --jai-code-bg: #22272e; --jai-code-fg: #adbac7; --jai-code-border: #444c56; --jai-kw: #f47067; --jai-type: #6cb6ff; --jai-string: #96d0ff; --jai-number: #6cb6ff; --jai-comment: #768390; --jai-function: #dcbdfb; }
+[data-jai-highlight-theme="atom-dark"] { --jai-code-bg: #282c34; --jai-code-fg: #abb2bf; --jai-code-border: #3a404b; --jai-kw: #c678dd; --jai-type: #e5c07b; --jai-string: #98c379; --jai-number: #d19a66; --jai-comment: #7f848e; --jai-function: #61afef; }
+[data-jai-highlight-theme="dracula"] { --jai-code-bg: #282a36; --jai-code-fg: #f8f8f2; --jai-code-border: #44475a; --jai-kw: #ff79c6; --jai-type: #8be9fd; --jai-string: #f1fa8c; --jai-number: #bd93f9; --jai-comment: #6272a4; --jai-function: #50fa7b; }
+[data-jai-highlight-theme="nord"] { --jai-code-bg: #2e3440; --jai-code-fg: #d8dee9; --jai-code-border: #434c5e; --jai-kw: #81a1c1; --jai-type: #88c0d0; --jai-string: #a3be8c; --jai-number: #b48ead; --jai-comment: #616e88; --jai-function: #8fbcbb; }
+[data-jai-highlight-theme="monokai"] { --jai-code-bg: #272822; --jai-code-fg: #f8f8f2; --jai-code-border: #49483e; --jai-kw: #f92672; --jai-type: #66d9ef; --jai-string: #e6db74; --jai-number: #ae81ff; --jai-comment: #75715e; --jai-function: #a6e22e; }
+[data-jai-highlight-theme="one-dark"] { --jai-code-bg: #282c34; --jai-code-fg: #abb2bf; --jai-code-border: #3a404b; --jai-kw: #c678dd; --jai-type: #e5c07b; --jai-string: #98c379; --jai-number: #d19a66; --jai-comment: #7f848e; --jai-function: #61afef; }
+[data-jai-highlight-theme="solarized-dark"] { --jai-code-bg: #002b36; --jai-code-fg: #839496; --jai-code-border: #174652; --jai-kw: #859900; --jai-type: #268bd2; --jai-string: #2aa198; --jai-number: #d33682; --jai-comment: #586e75; --jai-function: #b58900; }
+[data-jai-highlight-theme="solarized-light"] { --jai-code-bg: #fdf6e3; --jai-code-fg: #586e75; --jai-code-border: #eee8d5; --jai-kw: #859900; --jai-type: #268bd2; --jai-string: #2aa198; --jai-number: #d33682; --jai-comment: #93a1a1; --jai-function: #b58900; }
+[data-jai-highlight-theme="tokyo-night"] { --jai-code-bg: #1a1b26; --jai-code-fg: #c0caf5; --jai-code-border: #292e42; --jai-kw: #bb9af7; --jai-type: #7aa2f7; --jai-string: #9ece6a; --jai-number: #ff9e64; --jai-comment: #565f89; --jai-function: #7dcfff; }
+[data-jai-highlight-theme="visual-studio-dark"] { --jai-code-bg: #1e1e1e; --jai-code-fg: #d4d4d4; --jai-code-border: #3c3c3c; --jai-kw: #c586c0; --jai-type: #4ec9b0; --jai-string: #ce9178; --jai-number: #b5cea8; --jai-comment: #6a9955; --jai-function: #dcdcaa; }

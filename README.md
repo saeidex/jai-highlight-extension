@@ -1,5 +1,7 @@
 # Jai Highlight
 
+![Jai Highlight preview on the Jai Community wiki](demo.svg)
+
 Jai Highlight finds unhighlighted Jai code blocks and colors them with a selectable theme. It works on GitHub and other websites.
 
 ## What it does
